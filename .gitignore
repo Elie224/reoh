@@ -1,0 +1,11 @@
+.venv/
+donnees/
+modeles/
+resultats/
+__pycache__/
+*_iris.jpg
+# Les poids vont sur Hugging Face, pas sur GitHub
+deploiement/roeh-space/modeles/
+*.pt
+*.onnx
+*.bin
