@@ -1,11 +1,13 @@
-.venv/
-donnees/
-modeles/
-resultats/
+/.venv/
+/donnees/
+/modeles/
+/resultats/
 __pycache__/
 *_iris.jpg
-# Les poids vont sur Hugging Face, pas sur GitHub
-deploiement/roeh-space/modeles/
+/faire_commits.bat
+# Seuls les poids assemblés de la démo vont sur GitHub (87 Mo) ; le reste est trop gros
 *.pt
 *.onnx
 *.bin
+!deploiement/roeh-space/modeles/roeh/*.pt
+!deploiement/roeh-space/modeles/roeh/*.onnx
