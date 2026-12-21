@@ -4,10 +4,17 @@ Téléversez une image ou prenez une photo. Rien n'est enregistré.
 """
 from pathlib import Path
 
+try:  # sur Hugging Face, ZeroGPU prête une carte graphique le temps d'une photo ; « spaces » doit venir avant torch
+    import spaces
+
+    carte_graphique = spaces.GPU(duration=30)
+except ImportError:  # sur un PC : rien à faire
+    carte_graphique = lambda f: f
+
 import cv2
 import gradio as gr
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont, ImageOps
+from PIL import ImageDraw, ImageFont, ImageOps
 
 from noms import LEXIQUE, famille
 from recit import Roeh, donnees, raconter
@@ -41,6 +48,7 @@ def dessiner(toile, elements):
     return toile
 
 
+@carte_graphique
 def decrire(photo):
     if photo is None:
         return None, "Téléversez une image ou prenez une photo.", None
