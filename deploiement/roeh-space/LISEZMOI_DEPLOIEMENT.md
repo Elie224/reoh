@@ -13,4 +13,4 @@
    (Le mot de passe demandé est un jeton « write » créé dans Settings > Access Tokens.)
 3. Attendre la construction (5 à 10 minutes). Le Space gratuit s'endort après un temps sans visite ; la première photo le réveille.
 
-Tester avant, sur ce PC (une seule fois : `..\..\.venv\Scripts\pip install gradio`), puis `..\..\.venv\Scripts\python app.py`, puis ouvrir http://127.0.0.1:7860
+Tester avant, sur ce PC (une seule fois : `..\..\.venv\Scripts\pip install gradio`), puis `..\..\.venv\Scripts\python app_gradio.py`, puis ouvrir http://127.0.0.1:7860

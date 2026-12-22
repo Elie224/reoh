@@ -1,29 +1,30 @@
-"""Roeh : une photo, une description en français.
+"""Roeh : une photo, une description en français. Version Streamlit Community Cloud (gratuite).
 
 Téléversez une image ou prenez une photo. Rien n'est enregistré.
 """
+import sys
 from pathlib import Path
 
-try:  # sur Hugging Face, ZeroGPU prête une carte graphique le temps d'une photo ; « spaces » doit venir avant torch
-    import spaces
-
-    carte_graphique = spaces.GPU(duration=30)
-except ImportError:  # sur un PC : rien à faire
-    carte_graphique = lambda f: f
-
-import cv2
-import gradio as gr
-import numpy as np
-from PIL import ImageDraw, ImageFont, ImageOps
-
-from noms import LEXIQUE, famille
-from recit import Roeh, donnees, raconter
-
 ICI = Path(__file__).resolve().parent
-ROEH = Roeh(ICI / "modeles" / "roeh")
-VERSION = ROEH.fiche["version"]
+sys.path.insert(0, str(ICI))  # Streamlit peut lancer l'application depuis la racine du dépôt
+
+import cv2  # noqa: E402
+import numpy as np  # noqa: E402
+import streamlit as st  # noqa: E402
+from PIL import Image, ImageDraw, ImageFont, ImageOps  # noqa: E402
+
+from noms import LEXIQUE, famille  # noqa: E402
+from recit import Roeh, donnees, raconter  # noqa: E402
+
 COULEURS = {"Personnes": (59, 176, 255), "Animaux": (140, 214, 94), "Objets": (255, 180, 110)}
-COTE_MAX = 2048  # au-delà, Roeh ne voit pas mieux et l'envoi est plus lent
+COTE_MAX = 1600  # au-delà, Roeh ne voit pas mieux et la mémoire gratuite est comptée
+
+st.set_page_config(page_title="Roeh", page_icon="👁️", layout="centered")
+
+
+@st.cache_resource(show_spinner="Roeh se réveille...")
+def roeh():
+    return Roeh(ICI / "modeles" / "roeh")
 
 
 def police(taille):
@@ -48,37 +49,36 @@ def dessiner(toile, elements):
     return toile
 
 
-@carte_graphique
-def decrire(photo):
-    if photo is None:
-        return None, "Téléversez une image ou prenez une photo.", None
-    photo = ImageOps.exif_transpose(photo).convert("RGB")  # les photos de téléphone arrivent souvent couchées
+def decrire(fichier):
+    try:
+        photo = ImageOps.exif_transpose(Image.open(fichier)).convert("RGB")  # photos de téléphone souvent couchées
+    except Exception:
+        st.error("Ce fichier n'est pas une image lisible.")
+        return
     photo.thumbnail((COTE_MAX, COTE_MAX))
-    image = cv2.cvtColor(np.asarray(photo), cv2.COLOR_RGB2BGR)
-    elements, lieu, doutes, textes = ROEH.regarder(image)
-    return dessiner(photo.copy(), elements), raconter(elements, lieu, doutes, textes), donnees(elements, lieu, doutes, textes)
+    with st.spinner("Roeh regarde..."):
+        elements, lieu, doutes, textes = roeh().regarder(cv2.cvtColor(np.asarray(photo), cv2.COLOR_RGB2BGR))
+    st.subheader(raconter(elements, lieu, doutes, textes))
+    st.image(dessiner(photo.copy(), elements), width="stretch")
+    with st.expander("Détails pour les développeurs (JSON)"):
+        st.json(donnees(elements, lieu, doutes, textes))
 
 
-AVERTISSEMENT = """**Ce que Roeh fait :** il repère des personnes, des animaux et environ 160 sortes d'objets, et décrit la photo en français.
+st.title("Roeh · le voyant")
+st.caption(f"Une photo, une description en français. Version {roeh().fiche['version']}, moins de 100 Mo.")
+
+televerser, camera = st.tabs(["Téléverser une image", "Prendre une photo"])
+with televerser:
+    fichier = st.file_uploader("Choisir une image", type=["jpg", "jpeg", "png", "webp", "bmp"])
+    if fichier:
+        decrire(fichier)
+with camera:
+    cliche = st.camera_input("Prendre une photo")
+    if cliche:
+        decrire(cliche)
+
+st.divider()
+st.markdown("""**Ce que Roeh fait :** il repère des personnes, des animaux et environ 160 sortes d'objets, et décrit la photo en français.
 Le genre et l'âge sont une **apparence estimée**, pas une identité. Roeh ne reconnaît pas qui est une personne
 et ne doit pas servir à surveiller ou suivre quelqu'un. Il peut se tromper : quand il doute, il le dit.
-Les photos ne sont pas conservées."""
-
-with gr.Blocks(title="Roeh") as demo:
-    gr.Markdown(f"# Roeh · le voyant\nUne photo, une description en français. Version {VERSION}, moins de 100 Mo.")
-    with gr.Row():
-        with gr.Column():
-            entree = gr.Image(type="pil", sources=["upload", "webcam"], label="Téléverser une image ou prendre une photo",
-                              webcam_options=gr.WebcamOptions(mirror=False))
-            bouton = gr.Button("Décrire", variant="primary")
-        with gr.Column():
-            texte = gr.Textbox(label="Ce que voit Roeh", lines=3)
-            vue = gr.Image(label="Ce qu'il a repéré", interactive=False)
-            with gr.Accordion("Détails pour les développeurs (JSON)", open=False):
-                details = gr.JSON()
-    gr.Markdown(AVERTISSEMENT)
-    bouton.click(decrire, entree, [vue, texte, details])
-    entree.upload(decrire, entree, [vue, texte, details])
-
-if __name__ == "__main__":
-    demo.queue(max_size=16).launch()
+Les photos ne sont pas conservées. Code : [github.com/Elie224/reoh](https://github.com/Elie224/reoh), licence AGPL-3.0.""")

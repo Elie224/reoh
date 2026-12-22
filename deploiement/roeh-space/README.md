@@ -4,7 +4,7 @@ emoji: 👁️
 colorFrom: indigo
 colorTo: yellow
 sdk: gradio
-app_file: app.py
+app_file: app_gradio.py
 pinned: false
 license: agpl-3.0
 short_description: Une photo, une description en français, en moins de 100 Mo.
