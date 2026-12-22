@@ -4,6 +4,7 @@ torchvision
 ultralytics==8.4.248
 opencv-python-headless>=4.10
 numpy
+pyyaml
 pillow
 streamlit
 pi-heif
