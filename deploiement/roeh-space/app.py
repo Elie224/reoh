@@ -14,7 +14,7 @@ import streamlit as st  # noqa: E402
 from PIL import Image, ImageDraw, ImageFont, ImageOps  # noqa: E402
 
 from noms import LEXIQUE, famille  # noqa: E402
-from recit import Roeh, donnees, raconter  # noqa: E402
+from recit import Roeh, raconter  # noqa: E402
 
 COULEURS = {"Personnes": (59, 176, 255), "Animaux": (140, 214, 94), "Objets": (255, 180, 110)}
 COTE_MAX = 1600  # au-delà, Roeh ne voit pas mieux et la mémoire gratuite est comptée
@@ -60,8 +60,6 @@ def decrire(fichier):
         elements, lieu, doutes, textes = roeh().regarder(cv2.cvtColor(np.asarray(photo), cv2.COLOR_RGB2BGR))
     st.subheader(raconter(elements, lieu, doutes, textes))
     st.image(dessiner(photo.copy(), elements), width="stretch")
-    with st.expander("Détails pour les développeurs (JSON)"):
-        st.json(donnees(elements, lieu, doutes, textes))
 
 
 st.title("Roeh · le voyant")
@@ -77,8 +75,4 @@ with camera:
     if cliche:
         decrire(cliche)
 
-st.divider()
-st.markdown("""**Ce que Roeh fait :** il repère des personnes, des animaux et environ 160 sortes d'objets, et décrit la photo en français.
-Le genre et l'âge sont une **apparence estimée**, pas une identité. Roeh ne reconnaît pas qui est une personne
-et ne doit pas servir à surveiller ou suivre quelqu'un. Il peut se tromper : quand il doute, il le dit.
-Les photos ne sont pas conservées. Code : [github.com/Elie224/reoh](https://github.com/Elie224/reoh), licence AGPL-3.0.""")
+st.caption("Âge et genre : estimations. [Code source](https://github.com/Elie224/reoh) · AGPL-3.0")
