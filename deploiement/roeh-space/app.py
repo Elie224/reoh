@@ -62,7 +62,7 @@ def decrire(fichier):
     st.image(dessiner(photo.copy(), elements), width="stretch")
 
 
-st.title("Roeh · le voyant")
+st.title("Roeh")
 st.caption(f"Une photo, une description en français. Version {roeh().fiche['version']}, moins de 100 Mo.")
 
 televerser, camera = st.tabs(["Téléverser une image", "Prendre une photo"])
